@@ -139,10 +139,22 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
             "text/csv",
           ),
         ),
-        el("h3", "Latest regional breakdown"),
+      );
+      d.append(
+        el(
+          "p",
+          link(
+            "Compare saved daily counts in Data Drawer ↗",
+            "https://coolcode.ca/datadrawer/?" +
+              new URLSearchParams({ drawer: "petitions", id: r.id }) +
+              "#explore",
+          ),
+          " · Newly tracked petitions appear after the next import.",
+        ),
       );
       let regions = Object.entries(r.regions).sort((a, b) => b[1] - a[1]);
       d.append(
+        el("h3", "Latest regional breakdown"),
         ...regions.map(([name, v]) => bar(name, v, regions[0][1])),
         el(
           "p",
