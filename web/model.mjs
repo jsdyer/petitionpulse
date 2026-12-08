@@ -1,7 +1,18 @@
-// Keep transformations separate from the DOM so they can be tested directly.
-export function cleanLines(text) {
-  if (typeof text !== 'string') throw new TypeError('Expected text');
-  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
-  const unique = [...new Set(lines)];
-  return { text: unique.join('\n'), count: unique.length, removed: lines.length - unique.length };
+export function stage(r, d) {
+  return r.response
+    ? "Response tabled"
+    : r.presented
+      ? "Presented"
+      : r.deadline === d
+        ? "Closing today"
+        : r.deadline > d
+          ? "Within signing dates"
+          : "Closed";
+}
+export const delta = (r) =>
+  r.history.length < 2 ? null : r.history.at(-1)[1] - r.history.at(-2)[1];
+export function number(v) {
+  return /^(e-)?[1-9][0-9]{0,8}$/i.test(v.trim())
+    ? "e-" + v.trim().replace(/^e-/i, "")
+    : "";
 }

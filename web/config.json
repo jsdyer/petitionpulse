@@ -1,0 +1,20 @@
+{
+  "watch": [
+    "e-7850",
+    "e-7765",
+    "e-7698",
+    "e-7643",
+    "e-7541",
+    "e-7431",
+    "e-7000",
+    "e-6979",
+    "e-6955",
+    "e-6903",
+    "e-6812",
+    "e-6500",
+    "e-5201"
+  ],
+  "discoveryStart": 7801,
+  "discoveryPerDay": 10,
+  "detail": "https://www.ourcommons.ca/petitions/en/Petition/Details?Petition="
+}

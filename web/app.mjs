@@ -1,40 +1,173 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
+import {
+  $,
+  num,
+  norm,
+  params,
+  state,
+  el,
+  cls,
+  link,
+  btn,
+  opt,
+  bar,
+  data,
+  fail,
+  save,
+  table,
+  today,
+} from "./ui.mjs";
+import * as M from "./model.mjs";
+
+Promise.all([data(), data("config.json"), data("data/status.json")])
+  .then(([doc, c, s]) => {
+    let q = $("q"),
+      st = $("stage"),
+      sort = $("sort"),
+      id = params().get("id"),
+      day = today(),
+      active = (r) => r.deadline >= day && !r.response && !r.presented,
+      stage = (r) => M.stage(r, day);
+    function draw() {
+      let hits = doc.items.filter(
+        (r) =>
+          (!st.value || stage(r) === st.value) &&
+          norm([r.id, r.subject, ...r.keywords].join(" ")).includes(
+            norm(q.value),
+          ),
+      );
+      hits.sort((a, b) =>
+        sort.value === "total"
+          ? b.total - a.total
+          : sort.value === "change"
+            ? (M.delta(b) ?? -Infinity) - (M.delta(a) ?? -Infinity)
+            : active(a) !== active(b)
+              ? Number(active(b)) - Number(active(a))
+              : active(a)
+                ? a.deadline.localeCompare(b.deadline)
+                : b.deadline.localeCompare(a.deadline),
+      );
+      let r = hits.find((x) => x.id === id) || hits[0];
+      id = r?.id || "";
+      state({ id });
+      $("summary").textContent =
+        hits.length +
+        " of " +
+        doc.items.length +
+        " tracked · Latest check " +
+        s.checked_at.slice(0, 16).replace("T", " ") +
+        " UTC" +
+        (s.failed.length ? " · Could not refresh " + s.failed.join(", ") : "");
+      $("list").replaceChildren(
+        ...hits.map((x) => {
+          let b = btn(
+            x.id + " · " + x.subject,
+            () => {
+              id = x.id;
+              draw();
+              $("detail").focus();
+            },
+            x === r,
+          );
+          b.className = "pick";
+          b.append(
+            el("small", x.keywords.slice(0, 3).join(" · ")),
+            el(
+              "small",
+              num(x.total) +
+                " signatures · " +
+                stage(x) +
+                (active(x) ? " · " + x.deadline : ""),
+            ),
+          );
+          return b;
+        }),
+      );
+      let d = $("detail");
+      d.tabIndex = -1;
+      d.replaceChildren();
+      if (!r) {
+        d.textContent =
+          "No match on this watchlist. Try the House lookup below.";
+        return;
+      }
+      let url = c.detail + r.id,
+        delta = M.delta(r),
+        h = r.history;
+      d.append(
+        cls("span", "tag", stage(r)),
+        el("h2", r.id + " · " + r.subject),
+        el("p", r.keywords.join(" · ")),
+        cls("p", "big", num(r.total) + " signatures"),
+        el("p", "Checked " + r.checked.replace("T", " ").replace("Z", " UTC")),
+        el("p", link("Read the petition and check status ↗", url)),
+        el("h3", "House timeline"),
+        el("p", "Opened · " + r.opened),
+        el("p", "Signing deadline · " + r.closeLabel),
+      );
+      if (r.presented) d.append(el("p", "Presented · " + r.presented));
+      if (r.response)
+        d.append(
+          el(
+            "p",
+            "Response tabled · " + r.response + " · ",
+            link(
+              "Read government response ↗",
+              url + "#accordion1-collapse-item-21",
+            ),
+          ),
+        );
+      d.append(
+        el("h3", "Signature history"),
+        el(
+          "p",
+          delta === null
+            ? "First observation. The next successful check adds a comparison."
+            : (delta > 0 ? "+" : "") +
+                num(delta) +
+                " since the previous saved count (" +
+                h.at(-2)[0] +
+                ").",
+        ),
+        ...h
+          .slice(-30)
+          .map(([day, n]) => bar(day, n, Math.max(...h.map((x) => x[1])))),
+        btn("Download all counts", () =>
+          save(
+            r.id + ".csv",
+            "capture_date_utc,validated_signatures\n" +
+              h.map((x) => x.join(",")).join("\n"),
+            "text/csv",
+          ),
+        ),
+        el("h3", "Latest regional breakdown"),
+      );
+      let regions = Object.entries(r.regions).sort((a, b) => b[1] - a[1]);
+      d.append(
+        ...regions.map(([name, v]) => bar(name, v, regions[0][1])),
+        el(
+          "p",
+          "Regions shown as listed by the House. ",
+          link("Check the original totals", url),
+        ),
+      );
     }
-  });
-}
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+    q.oninput =
+      st.onchange =
+      sort.onchange =
+        () => {
+          id = "";
+          draw();
+        };
+    $("number").oninput = () => {
+      let n = M.number($("number").value);
+      $("lookup").href = n
+        ? c.detail + n
+        : "https://www.ourcommons.ca/petitions/en/Petition/Search";
+      $("lookup").textContent = n
+        ? "Open " + n + " at the House ↗"
+        : "Search the House website";
+    };
+    draw();
+    document.body.id = "ready";
+  })
+  .catch(fail);

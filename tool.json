@@ -1,16 +1,23 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "petitionpulse",
+  "title": "Petition Pulse",
+  "description": "Follow selected House of Commons e-petitions from opening day to a government response. Compare signature counts across saved checks and provinces.",
+  "category": "disclosures",
+  "tags": [
+    "petitions",
+    "signatures",
+    "parliament",
+    "deadlines",
+    "responses",
+    "MPs"
+  ],
+  "icon": "scroll-text",
+  "url": "/petitionpulse/",
+  "source": "https://github.com/jsdyer/petitionpulse",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "mixed",
+    "detail": "House of Commons petition details are checked daily for the watchlist."
   }
 }

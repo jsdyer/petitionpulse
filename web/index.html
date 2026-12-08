@@ -1,40 +1,112 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
-</head>
-<body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+<html lang="en-CA" data-theme="custom">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="{{DESCRIPTION}}" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Track Canadian petition signatures and deadlines · CoolCode</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+    {{VISIT_COUNTER}}
+  </head>
+  <body data-tool-id="{{TOOL_ID}}">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="frame">
+        <nav>
+          <a href="https://coolcode.ca/">← CoolCode.ca</a
+          ><a href="{{SOURCE_URL}}">Code and methods ↗</a>
+        </nav>
+        <div class="kicker">House of Commons · Canada</div>
+        <h1><img src="./mark.svg" alt="" width="54" height="54" />{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
+    </header>
+    <main id="main" class="frame">
+      <div id="error" role="alert"></div>
+      <section>
+        <div class="fields">
+          <label
+            >Subject, keyword or number<input
+              type="search"
+              id="q"
+              placeholder="Try marketing or e-7000" /></label
+          ><label
+            >Stage<select id="stage">
+              <option value="">All tracked petitions</option>
+              <option>Within signing dates</option>
+              <option>Closing today</option>
+              <option>Closed</option>
+              <option>Presented</option>
+              <option>Response tabled</option>
+            </select></label
+          ><label
+            >Sort by<select id="sort">
+              <option value="deadline">Signing dates first</option>
+              <option value="total">Most signatures</option>
+              <option value="change">Largest recent gain</option>
+            </select></label
+          >
+        </div>
+        <p id="summary" role="status"></p>
+      </section>
+      <div class="split">
+        <div>
+          <h2>Tracked petitions</h2>
+          <div id="list" class="list"></div>
+        </div>
+        <article id="detail"></article>
+      </div>
+      <section>
+        <h2>Look up another e-petition</h2>
+        <label
+          >House number<input
+            id="number"
+            placeholder="e-7000"
+            maxlength="18" /></label
+        ><a
+          id="lookup"
+          href="https://www.ourcommons.ca/petitions/en/Petition/Search"
+          >Search the House website</a
+        >
+        <p>
+          Opening this link sends the number to the House. This tracker covers a
+          growing selection. Use the House for current signing eligibility,
+          exact closing times, petition text and replies.
+        </p>
+      </section>
+      <noscript
+        >Enable JavaScript to use the interactive controls. The original sources
+        are linked below.</noscript
+      ><!-- common-use-links -->
+      <aside class="notes">
+        <h2>How to read the counts</h2>
+        <p>
+          Each point is the validated total displayed at a successful check. One
+          point is a baseline. Changes include any validation adjustments. Dates
+          in the history are UTC capture dates. Missing checks are gaps. Stage
+          labels use the House dates and the calendar in Ottawa. A closed
+          petition may never be presented.
+        </p>
+        <p>
+          Figures come from the
+          <a href="https://www.ourcommons.ca/petitions/en/Home/Index"
+            >House of Commons of Canada</a
+          >. Independent summary of public dates, topics and aggregate counts.
+          No signer information is collected.
+          <a href="https://www.ourcommons.ca/en/important-notices"
+            >House notices</a
+          >.
+        </p>
+      </aside>
+    </main>
+    <footer class="frame">
+      By Jeffrey Dyer ·
+      <a href="https://coolcode.ca/datadrawer/">Explore Data Drawer</a> ·
+      {{ISSUE_LINK}}
+    </footer>
+  </body>
 </html>
