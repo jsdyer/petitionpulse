@@ -16,3 +16,8 @@ export function number(v) {
     ? "e-" + v.trim().replace(/^e-/i, "")
     : "";
 }
+
+export function regionalTotals(r) {
+  const subtotal = Object.values(r.regions).reduce((n, v) => n + v, 0);
+  return { subtotal, difference: r.total - subtotal };
+}

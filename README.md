@@ -10,7 +10,7 @@ Try e-7000 to follow a petition through presentation and a government response. 
 
 ## Coverage and privacy
 
-House of Commons petition details are checked daily for the watchlist. The page links to original publishers and explains the limitations beside the results. Data entered in the controls is handled in the browser. Only non-sensitive, shareable selections use URL fragments. Following an external link contacts its publisher. The standard CoolCode aggregate counter receives the tool ID.
+House of Commons petition details are checked daily for the watchlist. The total and its history come from the House headline. The page separately sums the listed regions and displays any difference without allocating it to a province or territory. The page links to original publishers and explains the limitations beside the results. Data entered in the controls is handled in the browser. Only non-sensitive, shareable selections use URL fragments. Following an external link contacts its publisher. The standard CoolCode aggregate counter receives the tool ID.
 
 ## Expand or customize
 

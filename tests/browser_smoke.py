@@ -48,6 +48,8 @@ def run():
             t.locator("#detail a").filter(
                 has_text="Read government response"
             ).wait_for()
+            t.locator("#detail .regional-summary").wait_for()
+            assert "House" in t.locator("#detail .regional-summary").inner_text() or "signatures" in t.locator("#detail .regional-summary").inner_text()
             t.fill("#number", "8999")
             assert "e-8999" in t.locator("#lookup").get_attribute("href")
             assert not errors, errors

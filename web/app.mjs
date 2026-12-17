@@ -153,9 +153,18 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
         ),
       );
       let regions = Object.entries(r.regions).sort((a, b) => b[1] - a[1]);
+      const {subtotal, difference} = M.regionalTotals(r);
+      const summary = !regions.length
+        ? "The House lists no regional figures for this petition."
+        : difference === 0
+          ? "The listed regions account for all " + num(subtotal) + " signatures."
+          : "The listed regions add up to " + num(subtotal) + ", " +
+            num(Math.abs(difference)) + (difference > 0 ? " below" : " above") +
+            " the House total of " + num(r.total) + ". The source gives no regional breakdown of the difference.";
       d.append(
         el("h3", "Latest regional breakdown"),
-        ...regions.map(([name, v]) => bar(name, v, regions[0][1])),
+        cls("p", "regional-summary", summary),
+        ...regions.map(([name, v]) => bar(name, v, Math.max(1, regions[0][1]))),
         el(
           "p",
           "Regions shown as listed by the House. ",

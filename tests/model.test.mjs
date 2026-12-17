@@ -19,3 +19,12 @@ test("arbitrary public IDs, same-day deadline and declining tally", () => {
   );
   assert.equal(M.delta({ history: [[1, 40]] }), null);
 });
+
+test("regional subtotals do not replace the House figure or assign the difference", () => {
+  const r = {total:42, regions:{Ontario:31,Manitoba:10}};
+  assert.deepEqual(M.regionalTotals(r), {subtotal:41,difference:1});
+  assert.equal(M.regionalTotals({...r,total:40}).difference, -1);
+  assert.equal(M.regionalTotals({...r,total:41}).difference, 0);
+  assert.equal(M.regionalTotals({...r,regions:{}}).subtotal, 0);
+  assert.equal(r.total,42);
+});
