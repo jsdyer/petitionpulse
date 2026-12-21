@@ -21,3 +21,12 @@ export function regionalTotals(r) {
   const subtotal = Object.values(r.regions).reduce((n, v) => n + v, 0);
   return { subtotal, difference: r.total - subtotal };
 }
+
+// Unreported regions sort below an explicitly reported zero.
+export function regionalCount(r, region) {
+  return Object.hasOwn(r.regions, region) ? r.regions[region] : null;
+}
+
+export function byRegion(region) {
+  return (a, b) => (regionalCount(b, region) ?? -1) - (regionalCount(a, region) ?? -1);
+}

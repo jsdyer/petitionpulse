@@ -28,3 +28,11 @@ test("regional subtotals do not replace the House figure or assign the differenc
   assert.equal(M.regionalTotals({...r,regions:{}}).subtotal, 0);
   assert.equal(r.total,42);
 });
+
+test("regional order keeps ties stable and unlisted regions below zero", () => {
+  const a = {regions:{Quebec:0}}, b = {regions:{}};
+  const c = {regions:{Quebec:12}}, d = {regions:{Quebec:12}};
+  assert.equal(M.regionalCount(b, "Quebec"), null);
+  assert.equal(M.regionalCount(a, "Quebec"), 0);
+  assert.deepEqual([a,b,c,d].sort(M.byRegion("Quebec")), [c,d,a,b]);
+});

@@ -1,11 +1,11 @@
 :root {
-  --ink: #253552;
-  --accent: #ffcb77;
-  --bg: #ebf0f9;
-  --link: #942d34;
-  --fg: #192630;
+  --ink: #371b3c;
+  --accent: #ffda98;
+  --bg: #efebf4;
+  --link: #84214f;
+  --fg: #302335;
   --paper: #fffdf9;
-  --line: #bdc3c6;
+  --line: #c8bacb;
   color-scheme: light;
 }
 * {
@@ -32,10 +32,10 @@ a:hover {
   margin: auto;
 }
 header {
-  background: var(--ink);
+  background: radial-gradient(ellipse at 80% 10%, #693461, transparent 65%), var(--ink);
   color: white;
   border-bottom: 5px solid var(--accent);
-  padding: 0.8rem 0 1rem;
+  padding: 0.9rem 0 1.5rem;
 }
 header a,
 .kicker {
@@ -51,6 +51,8 @@ nav,
 nav {
   justify-content: space-between;
   font-size: 0.91rem;
+  border-bottom: 1px solid #ffffff36;
+  padding-bottom: .85rem;
   margin-bottom: 1.2rem;
 }
 .kicker,
@@ -62,20 +64,33 @@ dt,
   text-transform: uppercase;
   letter-spacing: 0.07em;
 }
+.masthead {
+  position: relative;
+  padding-right: min(36vw, 440px);
+}
+.masthead nav {
+  margin-right: max(-440px, -36vw);
+}
+.signature {
+  position: absolute;
+  top: 54%;
+  right: 0;
+  width: 38%;
+  transform: translateY(-45%);
+}
 h1 {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
   font:
-    700 clamp(1.8rem, 5vw, 3.55rem)/1.07 Georgia,
+    500 clamp(2rem, 6vw, 4.8rem)/1 Georgia,
     serif;
   letter-spacing: -0.025em;
   margin: 0.22em 0;
 }
-h1 img {
-  width: 1.1em;
-  height: 1.1em;
+h2 {
+  font: 700 clamp(1.45rem, 2.3vw, 1.9rem)/1.15 Georgia, serif;
+  color: var(--ink);
+  letter-spacing: -.025em;
 }
+h3 { color: var(--link) }
 h2,
 h3 {
   line-height: 1.23;
@@ -100,7 +115,8 @@ article,
   background: var(--paper);
   padding: clamp(0.8rem, 2vw, 1.4rem);
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 13px #3a1b4511;
   margin: 0.7rem 0;
   min-width: 0;
 }
@@ -124,6 +140,53 @@ section article {
 }
 .fields {
   align-items: end;
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+}
+@media (max-width: 999px) {
+  .fields { grid-template-columns: 1fr 1fr; gap: .55rem; }
+}
+@media (max-width: 506px) {
+  .fields { grid-template-columns: minmax(0,1fr); gap: .45rem; }
+  .fields label { font-size: .86rem; }
+  .fields select, .fields input { font-size: 1rem; padding-inline: .4rem; }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  justify-content: space-between;
+  font-size: .88rem;
+}
+.status button {
+  background: transparent;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: .21em;
+  border: 0;
+  padding: .25rem;
+  flex-shrink: 0;
+}
+.status button:hover {
+  background: #f7e4f0;
+}
+#summary { margin-bottom: .3rem; }
+main section:first-of-type {
+  padding-block: .9rem .55rem;
+}
+.regional {
+  background: #fae6ef;
+  border-color: #c690a8;
+  color: #76244b;
+  text-align: left;
+}
+.highlight {
+  background: #ffe1a8;
+  font-weight: bold;
+  outline: 3px solid #ffe1a8;
+}
+#detail, #detail h3, .pick {
+  scroll-margin-top: 1rem;
 }
 .grid > * {
   margin: 0;
@@ -153,6 +216,9 @@ select,
 textarea {
   width: 100%;
   margin: 0.25rem 0;
+  font-weight: 450;
+  border-color: #918097;
+  background: white;
 }
 input[type="checkbox"] {
   width: auto;
@@ -251,9 +317,15 @@ small,
 .pick small {
   display: block;
   font-weight: 400;
+  margin-top: .22em;
+}
+.pick .local {
+  color: var(--link);
+  font-weight: 700;
 }
 .list {
-  max-height: 33rem;
+  position: relative;
+  max-height: min(40rem,78vh);
   overflow: auto;
   padding: 0.25rem;
 }
@@ -304,8 +376,13 @@ img {
   display: none !important;
 }
 @media (max-width: 720px) {
+  .masthead { padding-right: 0; }
+  .masthead nav { margin-right: 0; }
+  .mast { display: grid; grid-template-columns: 1fr 31%; align-items: center; }
+  .signature { position: static; transform: none; width: 100%; grid-area: 1 / 2 / 3 / 3; }
+  .kicker { font-size: clamp(.6rem, 2.6vw, .8rem); }
   .split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
     gap: 0;
   }
   .list {
@@ -328,7 +405,7 @@ img {
     font-size: 0.89rem;
   }
   h1 {
-    font-size: 2rem;
+    font-size: clamp(1.9rem, 9.5vw, 3.6rem);
   }
 }
 @media print {
@@ -350,7 +427,10 @@ img {
   .split {
     display: block;
   }
+  .masthead { padding-right: 0; }
   button,
+  .pick,
+  .signature,
   nav {
     display: none;
   }
@@ -368,4 +448,5 @@ img {
 }
 .pick[aria-pressed="true"] {
   border-left: 6px solid var(--link);
+  background: #fff0ce;
 }

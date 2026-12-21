@@ -8,6 +8,10 @@ Follow selected House of Commons e-petitions from opening day to a government re
 Try e-7000 to follow a petition through presentation and a government response. Select a more recent petition to watch its validated total grow across successful captures.
 <!-- /coolcode:guide -->
 
+## Compare a province or territory
+
+Choose a province or territory to rank petitions by the latest count the House lists for that region. An unlisted count appears after reported zeroes. Change the sort to see the same local figures in deadline order or alongside the fastest recent gains nationwide. Select a petition and press its regional count to jump to the full breakdown. **Back to list** returns to that petition. Links retain the petition number, region and sort order. Search text and stage filters stay out of the link.
+
 ## Coverage and privacy
 
 House of Commons petition details are checked daily for the watchlist. The total and its history come from the House headline. The page separately sums the listed regions and displays any difference without allocating it to a province or territory. The page links to original publishers and explains the limitations beside the results. Data entered in the controls is handled in the browser. Only non-sensitive, shareable selections use URL fragments. Following an external link contacts its publisher. The standard CoolCode aggregate counter receives the tool ID.

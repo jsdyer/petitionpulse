@@ -13,7 +13,6 @@ import {
   data,
   fail,
   save,
-  table,
   today,
 } from "./ui.mjs";
 import * as M from "./model.mjs";
@@ -23,10 +22,27 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
     let q = $("q"),
       st = $("stage"),
       sort = $("sort"),
+      region = $("region"),
       id = params().get("id"),
       day = today(),
       active = (r) => r.deadline >= day && !r.response && !r.presented,
       stage = (r) => M.stage(r, day);
+    const names = new Set(doc.items.flatMap((r) => Object.keys(r.regions)));
+    for (const name of [...names].sort()) opt(region, name);
+    if (names.has(params().get("region"))) region.value = params().get("region");
+    $("regional").disabled = !region.value;
+    const order = params().get("sort");
+    if ([...sort.options].some((o) => !o.disabled && o.value === order))
+      sort.value = order;
+
+    function regionalLabel(r) {
+      const n = M.regionalCount(r, region.value);
+      return region.value + " · " + (n === null ? "No listed count" : num(n) + (n === 1 ? " signature" : " signatures"));
+    }
+    function jump(node) {
+      node.focus({preventScroll: true});
+      node.scrollIntoView({block: "start"});
+    }
     function draw() {
       let hits = doc.items.filter(
         (r) =>
@@ -35,7 +51,7 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
             norm(q.value),
           ),
       );
-      hits.sort((a, b) =>
+      hits.sort(sort.value === "regional" ? M.byRegion(region.value) : (a, b) =>
         sort.value === "total"
           ? b.total - a.total
           : sort.value === "change"
@@ -48,7 +64,10 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
       );
       let r = hits.find((x) => x.id === id) || hits[0];
       id = r?.id || "";
-      state({ id });
+      const view = { id };
+      if (region.value) view.region = region.value;
+      if (sort.value !== "deadline") view.sort = sort.value;
+      state(view);
       $("summary").textContent =
         hits.length +
         " of " +
@@ -64,7 +83,7 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
             () => {
               id = x.id;
               draw();
-              $("detail").focus();
+              jump($("detail"));
             },
             x === r,
           );
@@ -79,9 +98,15 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
                 (active(x) ? " · " + x.deadline : ""),
             ),
           );
+          if (region.value) b.append(cls("small", "local", regionalLabel(x)));
           return b;
         }),
       );
+      const list = $("list");
+      const selected = list.querySelector('[aria-pressed="true"]');
+      if (selected && (selected.offsetTop < list.scrollTop ||
+          selected.offsetTop + selected.offsetHeight > list.scrollTop + list.clientHeight))
+        list.scrollTop = selected.offsetTop;
       let d = $("detail");
       d.tabIndex = -1;
       d.replaceChildren();
@@ -93,13 +118,21 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
       let url = c.detail + r.id,
         delta = M.delta(r),
         h = r.history;
+      const back = btn("↑ Back to list", () => jump(selected));
+      back.className = "return";
+      const breakdown = el("h3", "Latest regional breakdown");
+      breakdown.tabIndex = -1;
+      const regional = btn("", () => jump(breakdown));
+      regional.className = "regional";
+      if (region.value) regional.textContent = regionalLabel(r) + " ↓";
       d.append(
-        cls("span", "tag", stage(r)),
+        cls("div", "status", cls("span", "tag", stage(r)), back),
         el("h2", r.id + " · " + r.subject),
         el("p", r.keywords.join(" · ")),
         cls("p", "big", num(r.total) + " signatures"),
+        ...(region.value ? [regional] : []),
         el("p", "Checked " + r.checked.replace("T", " ").replace("Z", " UTC")),
-        el("p", link("Read the petition and check status ↗", url)),
+        el("p", link("Read the petition and check status →", url)),
         el("h3", "House timeline"),
         el("p", "Opened · " + r.opened),
         el("p", "Signing deadline · " + r.closeLabel),
@@ -111,7 +144,7 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
             "p",
             "Response tabled · " + r.response + " · ",
             link(
-              "Read government response ↗",
+              "Read government response →",
               url + "#accordion1-collapse-item-21",
             ),
           ),
@@ -144,7 +177,7 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
         el(
           "p",
           link(
-            "Compare saved daily counts in Data Drawer ↗",
+            "Compare saved daily counts in Data Drawer →",
             "https://coolcode.ca/datadrawer/?" +
               new URLSearchParams({ drawer: "petitions", id: r.id }) +
               "#explore",
@@ -162,9 +195,13 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
             num(Math.abs(difference)) + (difference > 0 ? " below" : " above") +
             " the House total of " + num(r.total) + ". The source gives no regional breakdown of the difference.";
       d.append(
-        el("h3", "Latest regional breakdown"),
+        breakdown,
         cls("p", "regional-summary", summary),
-        ...regions.map(([name, v]) => bar(name, v, Math.max(1, regions[0][1]))),
+        ...regions.map(([name, v]) => {
+          const row = bar(name, v, Math.max(1, regions[0][1]));
+          if (name === region.value) row.classList.add("highlight");
+          return row;
+        }),
         el(
           "p",
           "Regions shown as listed by the House. ",
@@ -172,6 +209,17 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
         ),
       );
     }
+    region.onchange = () => {
+      $("regional").disabled = !region.value;
+      sort.value = region.value ? "regional" : "deadline";
+      id = "";
+      draw();
+    };
+    $("reset").onclick = () => {
+      q.value = st.value = region.value = "";
+      region.onchange();
+      q.focus();
+    };
     q.oninput =
       st.onchange =
       sort.onchange =
@@ -185,7 +233,7 @@ Promise.all([data(), data("config.json"), data("data/status.json")])
         ? c.detail + n
         : "https://www.ourcommons.ca/petitions/en/Petition/Search";
       $("lookup").textContent = n
-        ? "Open " + n + " at the House ↗"
+        ? "Open " + n + " at the House →"
         : "Search the House website";
     };
     draw();

@@ -14,13 +14,36 @@
   <body data-tool-id="{{TOOL_ID}}">
     <a class="skip" href="#main">Skip to content</a>
     <header>
-      <div class="frame">
+      <div class="frame masthead">
         <nav>
           <a href="https://coolcode.ca/">← CoolCode.ca</a
-          ><a href="{{SOURCE_URL}}">Code and methods ↗</a>
+          ><a href="{{SOURCE_URL}}">Code and methods →</a>
         </nav>
-        <div class="kicker">House of Commons · Canada</div>
-        <h1><img src="./mark.svg" alt="" width="54" height="54" />{{TITLE}}</h1>
+        <div class="mast">
+          <div class="kicker">House of Commons · Canada</div>
+          <h1>{{TITLE}}</h1>
+          <svg class="signature" viewBox="0 0 440 220" aria-hidden="true" fill="none">
+            <g transform="rotate(-6 190 120)">
+              <path fill="#7c4876" d="M32 36h300v161H32z"/>
+              <path fill="#ddbbdb" d="M39 28h300v161H39z"/>
+              <path fill="#fff3db" d="M47 21h300v161H47z"/>
+              <path stroke="#8e617f" stroke-width="6" d="M73 45h110"/>
+              <path stroke="#d1b7bf" stroke-width="4" d="M73 63h228M73 75h228M73 87h159"/>
+              <path stroke="#925a69" stroke-width="1.6" d="M73 154h237M73 142l7 7m0-7-7 7"/>
+            </g>
+            <path stroke="#432453" stroke-linecap="round" stroke-width="3.3" d="M93 146c81-28 100-80 68-48-26 25-75 87-30 67 23-12 55-66 37-48-13 14-23 33-12 32 9 0 27-31 17-19s7 13 19-7c-12 24 8 5 13 3 4-1-5 11 5 9 22-5 21-3 53 18"/>
+            <g transform="translate(263 153) rotate(-39)">
+              <path fill="#ffbe66" stroke="#4a234c" stroke-width="2.5" d="M0 0Q20-7 41-24L76-14v28L41 24Q20 7 0 0Z"/>
+              <path fill="#ffecb9" d="M7 0Q23-7 42-22L60-15 42-13Z"/>
+              <path stroke="#58244b" stroke-width="2.8" d="M0 0h33"/>
+              <circle cx="35" cy="0" r="4.4" fill="#58244b"/>
+              <rect x="62" y="-18" width="63" height="36" rx="6" fill="#341538"/>
+              <rect x="107" y="-23" width="96" height="46" rx="14" fill="#a65885" stroke="#341538" stroke-width="3"/>
+              <path stroke="#df8eaa" stroke-width="5" stroke-linecap="round" d="M115-13h68"/>
+              <path stroke="#ffcc77" stroke-width="7" d="M67-18v36M109-22v44M120-22v44"/>
+            </g>
+          </svg>
+        </div>
         <p class="intro">{{DESCRIPTION}}</p>
         {{COMMITMENTS}}
       </div>
@@ -44,14 +67,22 @@
               <option>Response tabled</option>
             </select></label
           ><label
+            >Province or territory<select id="region">
+              <option value="">Canada totals</option>
+            </select></label
+          ><label
             >Sort by<select id="sort">
               <option value="deadline">Signing dates first</option>
               <option value="total">Most signatures</option>
+              <option value="regional" id="regional" disabled>Regional signatures</option>
               <option value="change">Largest recent gain</option>
             </select></label
           >
         </div>
-        <p id="summary" role="status"></p>
+        <div class="status">
+          <p id="summary" role="status"></p>
+          <button type="button" id="reset">Reset filters</button>
+        </div>
       </section>
       <div class="split">
         <div>

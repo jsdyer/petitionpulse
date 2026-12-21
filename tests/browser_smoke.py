@@ -43,6 +43,7 @@ def run():
             t.locator("#ready").wait_for()
             assert t.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
             t.screenshot(path=str(out / f"{width}.png"), full_page=True)
+            assert "null" not in t.locator("#detail").inner_text()
             t.fill("#q", "e-7000")
             t.locator("#detail h2").filter(has_text="e-7000").wait_for()
             t.locator("#detail a").filter(
@@ -50,6 +51,14 @@ def run():
             ).wait_for()
             t.locator("#detail .regional-summary").wait_for()
             assert "House" in t.locator("#detail .regional-summary").inner_text() or "signatures" in t.locator("#detail .regional-summary").inner_text()
+            t.select_option("#region", "Nova Scotia")
+            assert t.input_value("#sort") == "regional"
+            t.locator("#detail .regional").click()
+            assert "Nova Scotia" in t.locator("#detail .highlight").inner_text()
+            t.click("#detail .return")
+            assert t.locator(".pick[aria-pressed=true]").evaluate("b => document.activeElement === b")
+            t.click("#reset")
+            assert not t.input_value("#region") and not t.input_value("#q")
             t.fill("#number", "8999")
             assert "e-8999" in t.locator("#lookup").get_attribute("href")
             assert not errors, errors
